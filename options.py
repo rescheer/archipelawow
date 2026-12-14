@@ -97,6 +97,28 @@ class RandomizeLevelUps(Choice):
         return "Shuffle Level-Ups" if value == cls.option_shuffle_level_ups else super().get_option_name(value)
 
 
+class StartingLevel(Choice):
+    """
+    The level your character starts at. It must be below the level cap your goal sets.
+
+    Higher level characters arrive with your choice of role-specific gearset as well as spells, flight paths, and class features appropriate for that level. Don't forget to allocate your talent points.
+    """
+
+    display_name = "Starting level"
+
+    # Each value is the level itself
+    option_level_1 = 1
+    option_level_10 = 10
+    option_level_20 = 20
+    option_level_30 = 30
+    option_level_40 = 40
+    option_level_50 = 50
+    option_level_60 = 60
+    option_level_70 = 70
+
+    default = option_level_1
+
+
 class RerollableChoice(Choice):
     """A choice that keeps the YAML weight of each value, so the world may reroll it from them."""
 
@@ -535,6 +557,7 @@ class SpellsRandomizeStarterAbilities(Toggle):
 class Options(PerGameCommonOptions):
     goal: Goal
     randomize_level_ups: RandomizeLevelUps
+    starting_level: StartingLevel
     character_race: CharacterRace
     character_class: CharacterClass
     same_faction: SameFaction
@@ -574,7 +597,7 @@ class Options(PerGameCommonOptions):
 
 
 option_groups = [
-    OptionGroup("General Options", [Goal, RandomizeLevelUps]),
+    OptionGroup("General Options", [Goal, RandomizeLevelUps, StartingLevel]),
     OptionGroup("Character Options", [CharacterRace, CharacterClass, SameFaction]),
     OptionGroup("Quest Options", [Questsanity, QuestsAllStartingZones, QuestsMaxPartySize, QuestsIncludeDungeons]),
     OptionGroup("Dungeon Options", [ClassicDungeonsanity, OutlandDungeonsanity, NorthrendDungeonsanity]),

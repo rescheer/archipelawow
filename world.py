@@ -56,6 +56,11 @@ class World(BaseWorld):
             classes = " or ".join(CharacterClass.get_option_name(value) for value in character_class.weights)
             raise OptionError(f"{self.player_name}: {classes} is not available for {races}.")
 
+        if self.start_level() >= self.level_cap():
+            raise OptionError(
+                f"{self.player_name}: the starting level ({self.start_level()}) must be below the level cap of the goal ({self.level_cap()})."
+            )
+
     @classmethod
     def stage_generate_early(cls, multiworld: MultiWorld) -> None:
         # Every player's race is rolled on its own as their options are assembled, so the factions can only be lined up once all
@@ -131,6 +136,7 @@ class World(BaseWorld):
                 "character_class",
                 "death_link",
                 "randomize_level_ups",
+                "starting_level",
                 "gear_reward_level_window",
                 "spells_randomize_starter_abilities",
                 "scroll_of_divination_hints",
@@ -148,6 +154,9 @@ class World(BaseWorld):
 
     def level_cap(self) -> int:
         return Goal.level_caps[self.options.goal.value]
+
+    def start_level(self) -> int:
+        return self.options.starting_level.value
 
     def max_location_level(self) -> int:
         """The highest level a check or reward may ask for: a level goal is won the moment the character reaches the cap."""
