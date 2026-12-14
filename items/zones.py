@@ -49,9 +49,13 @@ class ZonesContainer(ItemContainer["Zone"]):
 
         # Every zone of the brackets below the start, plus the one picked from the starting bracket. The rest of that
         # bracket stays in the pool. Each entry takes one copy from the pool, so the starter zone is only listed once.
-        start = regions.REGION_LEVELS[regions.start_region(world)]
-        lower = [z for z in self.build_pool(world) if race not in z.starter_for_races and z.logic_level(world) < start]
+        lower = [z for z in self.below_start(world) if race not in z.starter_for_races]
         return starters + lower + ([world.start_zone] if world.start_zone else [])
+
+    def below_start(self, world: "World") -> list["Zone"]:
+        """The zones of the brackets below the starting one, none at level 1."""
+        start = regions.REGION_LEVELS[regions.start_region(world)]
+        return [z for z in self.build_pool(world) if z.logic_level(world) < start]
 
     def pick_start_zone(self, world: "World") -> "Zone | None":
         """One zone of the starting bracket to hand over with a starting level, preferring one that is not a dungeon. None at

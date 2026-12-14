@@ -30,7 +30,8 @@ class FlightPath(Location):
 
 
 class FlightPathsContainer(LocationContainer[FlightPath]):
-    def build_locations(self, world: "World"):
+    def side_locations(self, world: "World") -> list[FlightPath]:
+        """The flight paths the character's faction can learn in the seed's zones, but not the race's own, which it knows."""
         locations = [*EASTERN_KINGDOMS, *KALIMDOR, *OUTLAND, *NORTHREND]
 
         exclude: list[FlightPath] = []
@@ -61,6 +62,16 @@ class FlightPathsContainer(LocationContainer[FlightPath]):
         # The pool already leaves out the zones past the seed's level cap
         zones_in_pool = set(ZONES_CONTAINER.build_pool(world))
         return [loc for loc in locations if loc.id not in exclude_set and loc.zone in zones_in_pool]
+
+    def build_locations(self, world: "World") -> list[FlightPath]:
+        # The module teaches the flight paths below the starting bracket, so they are not checks
+        given = set(self.given_node_ids(world))
+        return [loc for loc in self.side_locations(world) if loc.node_id not in given]
+
+    def given_node_ids(self, world: "World") -> list[int]:
+        """The taxi nodes of the zones below the starting bracket, which the module teaches a new character."""
+        lower = set(ZONES_CONTAINER.below_start(world))
+        return [loc.node_id for loc in self.side_locations(world) if loc.zone in lower]
 
     def get_slot_data(self, world: "World"):
         return [[loc.node_id, loc.id] for loc in self.build_locations(world)]

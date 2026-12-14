@@ -13,6 +13,7 @@ from worlds.AutoWorld import World as BaseWorld
 from . import constants, options, regions, rules
 from .items.item_registry import ItemRegistry
 from .items.zones import ZONES_CONTAINER, Zone
+from .locations.flight_paths import FLIGHT_PATHS_CONTAINER
 from .locations.location_registry import LocationRegistry
 from .logic_export import export_logic
 from .options import FACTIONS, PLAYABLE_COMBINATIONS, CharacterClass, CharacterRace, Goal, playable_weights, reroll_into_faction
@@ -158,6 +159,8 @@ class World(BaseWorld):
             "maxlevel": self.level_cap(),
             # The zone item the module teleports the character to on first receiving it, 0 for none
             "start_zone": self.start_zone.id if self.start_zone else 0,
+            # The taxi nodes the module teaches with the starting zone
+            "start_flight_paths": FLIGHT_PATHS_CONTAINER.given_node_ids(self),
             "logic": self.logic,
         }
 
