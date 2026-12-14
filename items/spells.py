@@ -85,6 +85,15 @@ class SpellsContainer(ItemContainer["SpellItem"]):
         """
         return [item.name for item in self.build_pool(world) if item.logic_region == region]
 
+    def get_precollected_items(self, world: "World") -> list[Item]:
+        # What the entrance into the starting bracket asks for: the abilities of the bracket before last, and all below it
+        lag = regions.ALL_REGIONS.index(regions.start_region(world)) - 2
+        if lag < 0:
+            return []
+        lag_level = regions.REGION_LEVELS[regions.ALL_REGIONS[lag]]
+        precollected: list[Item] = [item for item in self.build_pool(world) if regions.REGION_LEVELS[item.logic_region] <= lag_level]
+        return precollected
+
     def can_place_at_level(self, item_name: str, region_level: int, world: "World") -> bool:
         """Whether a spell of this seed may be placed in a bracket starting at `region_level`."""
         item = self.get_item_by_name(item_name)

@@ -36,6 +36,12 @@ class ProgressiveContainer(ItemContainer["ProgressiveItem"]):
     def get_slot_data(self, world: "World"):
         return [[item.id, item.type, item.steps_for(world), item.levels_for(world)] for item in self.build_pool(world)]
 
+    def get_precollected_items(self, world: "World") -> list[Item]:
+        from .. import regions
+
+        # The riding ranks the starting bracket asks for
+        return [PROGRESSIVE_RIDING for _ in range(PROGRESSIVE_RIDING.required_count_for_region(regions.start_region(world), world))]
+
     def get_items_for_pool(self, world: "World") -> list[Item]:
         # One copy per step, so a track that lost its top rungs to the seed's goal puts that many
         # fewer items in the pool.

@@ -23,6 +23,12 @@ class LevelsContainer(ItemContainer["Level"]):
             return []
         return list(self.build_pool(world))
 
+    def get_precollected_items(self, world: "World") -> list[Item]:
+        # In normal mode the Level Ups are not in the pool to be taken from: place_locked_items hands these over
+        if world.options.randomize_level_ups == RandomizeLevelUps.option_normal:
+            return []
+        return [level_item(world) for _ in range(world.start_level() - 1)]
+
     def place_locked_items(self, world: "World") -> None:
         if world.options.randomize_level_ups != RandomizeLevelUps.option_normal:
             return
@@ -30,8 +36,13 @@ class LevelsContainer(ItemContainer["Level"]):
         from ..locations.levels import LEVELS_CONTAINER as LEVEL_LOCATIONS
 
         # One Level Up for each level from 2 to the cap. The bracket holding Level N's location asks for a level below N,
-        # which the Level Ups of the levels before it give, so none is locked behind itself.
-        for data, location in zip(self.build_pool(world), LEVEL_LOCATIONS.build_locations(world), strict=True):
+        # which the Level Ups of the levels before it give, so none is locked behind itself. Those up to the starting
+        # level have no location left and are handed over from the start.
+        pool = self.build_pool(world)
+        start_count = world.start_level() - 1
+        for data in pool[:start_count]:
+            world.push_precollected(world.create_item(data.name))
+        for data, location in zip(pool[start_count:], LEVEL_LOCATIONS.build_locations(world), strict=True):
             world.get_location(location.name).place_locked_item(world.create_item(data.name))
 
 

@@ -43,7 +43,14 @@ class ZonesContainer(ItemContainer["Zone"]):
 
     def get_precollected_items(self, world: "World") -> list[Item]:
         race = world.options.character_race.value
-        return [z for z in self.zones.values() if race in z.starter_for_races]
+        starters: list[Item] = [z for z in self.zones.values() if race in z.starter_for_races]
+        if world.start_level() == 1:
+            return starters
+
+        # Every zone a seed started at level 1 would already have asked for on reaching the starting bracket.
+        # Each entry takes one copy from the pool, so the starter zone is only listed once.
+        start = regions.REGION_LEVELS[regions.start_region(world)]
+        return starters + [z for z in self.build_pool(world) if race not in z.starter_for_races and z.logic_level(world) <= start]
 
 
 class Teleport:
@@ -86,11 +93,14 @@ class Zone(Item):
         """The level the zone opens at for the world's faction, or 0 where that faction has no bracket for it."""
         return regions.REGION_LEVELS.get(self.region(world), 0)
 
+    def logic_level(self, world: "World") -> int:
+        """The level the zone opens at for the seed. A zone with no bracket for the world's faction, such as Westfall for the
+        Horde, goes by the other faction's."""
+        return regions.REGION_LEVELS[self.region(world) or self.region_a or self.region_h]
+
     def is_below_level_cap(self, world: "World") -> bool:
-        """Whether the zone opens before the seed's level cap. A zone with no bracket for the world's faction, such as
-        Westfall for the Horde, goes by the other faction's."""
-        region = self.region(world) or self.region_a or self.region_h
-        return regions.REGION_LEVELS[region] < world.level_cap()
+        """Whether the zone opens before the seed's level cap."""
+        return self.logic_level(world) < world.level_cap()
 
 
 ZONES_CONTAINER = ZonesContainer()

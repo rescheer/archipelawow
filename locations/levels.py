@@ -28,7 +28,7 @@ class LevelsContainer(LocationContainer[Level]):
         self.all_levels.append(location)
 
     def build_locations(self, world: "World"):
-        return list(filter(lambda loc: loc.level <= world.level_cap(), self.all_levels))
+        return [loc for loc in self.all_levels if world.start_level() < loc.level <= world.level_cap()]
 
     def get_slot_data(self, world: "World"):
         return [[loc.level, loc.id] for loc in self.build_locations(world)]
