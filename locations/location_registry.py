@@ -60,13 +60,15 @@ class LocationRegistry:
         return id
 
     def create_locations(self, world: "World"):
+        from ..regions import clamp_region
+
         data: list[tuple[str, Location]] = []
 
         for container in self.__containers.values():
             data += container.get_locations(world)
 
         for region_name, location in data:
-            world.get_region(region_name).add_locations({location.name: location.id}, BaseLocation)
+            world.get_region(clamp_region(region_name, world)).add_locations({location.name: location.id}, BaseLocation)
 
         for _, loc in data:
             world.get_location(loc.name).progress_type = loc.progress_type

@@ -60,6 +60,8 @@ class World(BaseWorld):
             raise OptionError(
                 f"{self.player_name}: the starting level ({self.start_level()}) must be below the level cap of the goal ({self.level_cap()})."
             )
+        # Read from the world, not the class, by logic_export
+        self.origin_region_name = regions.start_region(self)
 
     @classmethod
     def stage_generate_early(cls, multiworld: MultiWorld) -> None:

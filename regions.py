@@ -77,7 +77,18 @@ def create_and_connect_regions(world: "World") -> None:
 def regions_for(world: "World") -> list[str]:
     """The brackets a check may sit in. One opens at its first level, so the last starts at the highest level a check
     may ask for: a dungeonmaster goal's cap keeps the bracket holding that level's Stone Shop tier, a level goal's does not."""
-    return [r for r in ALL_REGIONS if REGION_LEVELS[r] <= world.max_location_level()]
+    floor = REGION_LEVELS[start_region(world)]
+    return [r for r in ALL_REGIONS if floor <= REGION_LEVELS[r] <= world.max_location_level()]
+
+
+def start_region(world: "World") -> str:
+    """The bracket the character starts in: the highest one opening at or below the starting level."""
+    return next(r for r in reversed(ALL_REGIONS) if REGION_LEVELS[r] <= world.start_level())
+
+
+def clamp_region(region: str, world: "World") -> str:
+    """Files anything from a bracket below the start into the starting bracket, the lowest one the seed has."""
+    return max(region, start_region(world), key=lambda r: REGION_LEVELS[r])
 
 
 def create_all_regions(world: "World") -> None:
@@ -105,7 +116,9 @@ def connect_regions(world: "World") -> None:
         # cannot be expected to keep climbing on a kit the multiworld never handed over. The lag is
         # deliberate: asking for the bracket just below would force every one of its spells into its
         # own handful of locations, which leaves the fill nowhere to put them in a lean seed.
-        spells = SPELLS_CONTAINER.names_for_region(seed_regions[i - 2], world) if i >= 2 else []
+        # Counted in ALL_REGIONS rather than seed_regions, so a seed starting higher still asks for the bracket below its start.
+        lag = ALL_REGIONS.index(r_to.name) - 2
+        spells = SPELLS_CONTAINER.names_for_region(ALL_REGIONS[lag], world) if lag >= 0 else []
 
         # Riding asks for no such lag: a rank is bought the moment its level is reached, so a bracket
         # can expect the ranks it is old enough for. Nothing is asked for where the ladder has no rung
