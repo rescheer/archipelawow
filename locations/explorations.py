@@ -45,8 +45,9 @@ class ExplorationsContainer(LocationContainer[Exploration]):
 
     def pick_locations(self, world: "World") -> list[Exploration]:
         # A zone can be in the pool with no bracket for the faction, such as Westfall for the Horde
-        zones_in_pool = set(ZONES_CONTAINER.build_pool(world))
-        available = [e for e in self.explorations if e.zone in zones_in_pool and e.zone.region(world)]
+        # The zones below the starting bracket are content the character has already outgrown
+        zones = set(ZONES_CONTAINER.build_pool(world)) - set(ZONES_CONTAINER.below_start(world))
+        available = [e for e in self.explorations if e.zone in zones and e.zone.region(world)]
         count = math.ceil(len(available) * world.options.explorersanity.value / 100)
         return sorted(world.random.sample(available, count), key=lambda e: e.id)
 
