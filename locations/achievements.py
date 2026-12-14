@@ -33,6 +33,27 @@ class Achievement(Location):
         self.required_level = required_level
         self.served_in = served_in
 
+    def is_available(self, world: "World") -> bool:
+        return self.required_level is None or self.required_level <= world.max_location_level()
+
+    def level(self, world: "World") -> Optional[int]:
+        return self.required_level
+
+
+class QuestCountAchievement(Achievement):
+    def __init__(self, name: str, achievement_id: int, levels: int):
+        """Asks for `levels` levels past the starting level: quests below the starting level are not played, and the
+        game's count starts at zero whatever level the character starts at."""
+        super().__init__(name, achievement_id)
+        self.levels = levels
+
+    def is_available(self, world: "World") -> bool:
+        return world.level_cap() - world.start_level() >= self.levels
+
+    def level(self, world: "World") -> Optional[int]:
+        # A level goal is won on reaching the cap, so a seed from 1 to 20 asks for 19
+        return min(world.start_level() + self.levels, world.max_location_level())
+
 
 class AchievementsContainer(LocationContainer[Achievement]):
     def build_locations(self, world: "World"):
@@ -46,11 +67,7 @@ class AchievementsContainer(LocationContainer[Achievement]):
 
         # The pool already leaves out the dungeons past the seed's level cap
         zones_in_pool = set(ZONES_CONTAINER.build_pool(world))
-        return [
-            loc
-            for loc in locations
-            if (loc.zone is None or loc.zone in zones_in_pool) and (loc.required_level is None or loc.required_level <= world.max_location_level())
-        ]
+        return [loc for loc in locations if (loc.zone is None or loc.zone in zones_in_pool) and loc.is_available(world)]
 
     def get_slot_data(self, world: "World"):
         return [[loc.achievement_id, loc.id] for loc in self.build_locations(world)]
@@ -62,7 +79,8 @@ class AchievementsContainer(LocationContainer[Achievement]):
         zones_in_pool = ZONES_CONTAINER.build_pool(world)
         starting_zones = ZONES_CONTAINER.get_precollected_items(world)
         for ach in self.build_locations(world):
-            rule: Optional[Rule] = required_level(ach.required_level, world) if ach.required_level else None
+            level = ach.level(world)
+            rule: Optional[Rule] = required_level(level, world) if level else None
 
             # The zone's bracket already asks for it, but the launcher's tracker opens a bracket on its level alone
             if ach.zone:
@@ -218,7 +236,9 @@ REPRESENT = Achievement("Represent", 621, None, 15, tuple(zones.CAPITAL_CITIES))
 SHAVE_AND_A_HAIRCUT = Achievement(
     "Shave and a Haircut", 545, None, None, (zones.IRONFORGE, zones.NETHERSTORM, zones.ORGRIMMAR, zones.STORMWIND_CITY, zones.UNDERCITY)
 )
-_50_QUESTS_COMPLETED = Achievement("50 Quests Completed", 503, None, 12)
-_100_QUESTS_COMPLETED = Achievement("100 Quests Completed", 504, None, 30)
-_250_QUESTS_COMPLETED = Achievement("250 Quests Completed", 505, None, 50)
+# At the default questsanity, the check quests and their prerequisite chains can fall short of these counts on a Horde
+# seed from level 1, but every range holds at least 3.5 times the count in quests, played anyway for experience
+_50_QUESTS_COMPLETED = QuestCountAchievement("50 Quests Completed", 503, 19)
+_100_QUESTS_COMPLETED = QuestCountAchievement("100 Quests Completed", 504, 39)
+_250_QUESTS_COMPLETED = QuestCountAchievement("250 Quests Completed", 505, 59)
 MISC = [CAN_I_KEEP_HIM, REPRESENT, SHAVE_AND_A_HAIRCUT, _50_QUESTS_COMPLETED, _100_QUESTS_COMPLETED, _250_QUESTS_COMPLETED]
