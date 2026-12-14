@@ -39,7 +39,14 @@ class SpellsContainer(LocationContainer[Spell]):
 
     def build_locations(self, world: "World") -> list[Spell]:
         # A riding rank past it keeps its rung of the progressive item -- see SpellsContainer.build_pool in items/spells.py
-        return [loc for loc in self.all_spells if loc.data.is_learnable_by(world) and loc.data.req_level <= world.max_location_level()]
+        # A spell trained below the starting level has no check, matching the quests. Weapon skills ask for level 0.
+        return [
+            loc
+            for loc in self.all_spells
+            if loc.data.is_learnable_by(world)
+            and world.start_level() <= max(1, loc.data.req_level)
+            and loc.data.req_level <= world.max_location_level()
+        ]
 
     def get_slot_data(self, world: "World"):
         return [[loc.data.id, loc.id] for loc in self.build_locations(world)]

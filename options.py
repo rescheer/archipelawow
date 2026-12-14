@@ -249,7 +249,7 @@ class SameFaction(DefaultOnToggle):
 
 class QuestsAllStartingZones(Toggle):
     """
-    Include quests from other races' starting zones (levels 1-10).
+    Include quests from other races' starting zones (levels 1-10). Ignored when Starting Level is above 1.
     """
 
     display_name = "Quests from any starting zone"

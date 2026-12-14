@@ -33,7 +33,12 @@ class ShopContainer(LocationContainer[ShopItem]):
 
     def build_locations(self, world: "World"):
         count = world.options.stone_shop_items_per_tier.value
-        return [loc for loc in self.all_items if loc.slot <= count and loc.level <= world.max_location_level()]
+        start = regions.REGION_LEVELS[regions.start_region(world)]
+        return [
+            loc
+            for loc in self.all_items
+            if loc.slot <= count and start <= regions.REGION_LEVELS[loc.region] and loc.level <= world.max_location_level()
+        ]
 
     def get_slot_data(self, world: "World"):
         return [[loc.level, loc.id] for loc in self.build_locations(world)]
