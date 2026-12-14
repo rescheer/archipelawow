@@ -123,11 +123,14 @@ class SkillsContainer(LocationContainer[Skill]):
     def build_locations(self, world: "World") -> list[Skill]:
         skills = self.skill_items(world)
         zones_in_pool = ZONES_CONTAINER.build_pool(world)
-        # Fist weapons are sold from level 10 and wands from 15, so their first tiers go
+        # Fist weapons are sold from level 10 and wands from 15, so their first tiers go. The module raises the skills a
+        # character starts with to the starting level's cap, so the tiers up to it go too.
         return [
             loc
             for loc in self.all_skills
-            if loc.data.id in skills and loc.level <= world.max_location_level() and self.is_raisable(loc.data, loc.level, zones_in_pool, world)
+            if loc.data.id in skills
+            and world.start_level() < loc.level <= world.max_location_level()
+            and self.is_raisable(loc.data, loc.level, zones_in_pool, world)
         ]
 
     def get_slot_data(self, world: "World"):
