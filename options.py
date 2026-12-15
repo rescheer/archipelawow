@@ -578,6 +578,8 @@ class SpellsRandomizeStarterAbilities(Toggle):
 
     No: you keep your starting kit, and only the spells you would normally train become checks.
     Yes: your starting abilities are moved to the multiworld, and your class trainer sells their checks like any other spell.
+
+    Only applies at a Starting Level of 1. A character starting higher always keeps its starting abilities.
     """
 
     display_name = "Shuffle starter abilities"

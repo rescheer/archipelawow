@@ -71,7 +71,7 @@ class SpellsContainer(ItemContainer["SpellItem"]):
 
     def kept_starters(self, world: "World") -> set[int]:
         """The starting abilities of this seed's class that the character keeps from creation."""
-        if world.options.spells_randomize_starter_abilities:
+        if world.shuffles_starter_abilities():
             return set()
 
         character_class = world.options.character_class.value

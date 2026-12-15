@@ -199,6 +199,10 @@ class World(BaseWorld):
         # Read from the world, not the class, by logic_export
         self.origin_region_name = regions.EBON_HOLD if self.plays_ebon_hold() else regions.start_region(self)
 
+    def shuffles_starter_abilities(self) -> bool:
+        """Whether the starting abilities are shuffled. A higher starting level has no checks for them, so it keeps them."""
+        return bool(self.options.spells_randomize_starter_abilities) and self.start_level() == 1
+
     def plays_ebon_hold(self) -> bool:
         """Whether this is a death knight playing the Ebon Hold's quests."""
         return self.options.character_class.value == CharacterClass.option_death_knight and bool(self.options.play_death_knight_intro)

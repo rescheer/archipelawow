@@ -153,7 +153,7 @@ class SpellModel:
         if self.expansion >= SpellExpansion.BURNING_CRUSADE and not world.has_tbc_content():
             return False
 
-        if self.kind == SpellKind.STARTER and not world.options.spells_randomize_starter_abilities:
+        if self.kind == SpellKind.STARTER and not world.shuffles_starter_abilities():
             return False
 
         character_class = world.options.character_class.value
