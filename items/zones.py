@@ -7,6 +7,7 @@ if TYPE_CHECKING:
 from BaseClasses import ItemClassification
 
 from .. import regions
+from ..options import CharacterClass
 from .item_container import ItemContainer
 from .item_registry import Item
 
@@ -66,6 +67,10 @@ class ZonesContainer(ItemContainer["Zone"]):
         dungeons = [*CLASSIC_DUNGEONS, *OUTLAND_DUNGEONS, *NORTHREND_DUNGEONS]
         # Not a zone filed under the other faction's bracket only, such as Westfall for the Horde: the module teleports there
         bracket = [z for z in self.build_pool(world) if z.region(world) and z.logic_level(world) == start]
+        # A death knight trains in the Ebon Hold, above Eastern Plaguelands, so it always holds that zone: as its start zone
+        # at 55, or as a zone below the start above that
+        if world.options.character_class.value == CharacterClass.option_death_knight and EASTERN_PLAGUELANDS in bracket:
+            return EASTERN_PLAGUELANDS
         candidates = [z for z in bracket if z not in dungeons] or bracket
         return world.random.choice(candidates) if candidates else None
 

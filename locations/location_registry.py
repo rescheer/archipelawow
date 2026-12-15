@@ -45,6 +45,11 @@ class LocationRegistry:
         self.__containers["spells"] = SPELLS_CONTAINER
         self.__containers["shop"] = SHOP_CONTAINER
 
+        # Imported last, so that its location takes the next id after every other
+        from .ebon_hold import EBON_HOLD_CONTAINER
+
+        self.__containers["ebon_hold"] = EBON_HOLD_CONTAINER
+
     def get_container(self, container_name: str):
         return self.__containers.get(container_name)
 

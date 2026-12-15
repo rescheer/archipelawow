@@ -44,7 +44,9 @@ class ShopContainer(LocationContainer[ShopItem]):
         return [[loc.level, loc.id] for loc in self.build_locations(world)]
 
     def get_locations(self, world: "World") -> list[tuple[str, Location]]:
-        return [(loc.region, loc) for loc in self.build_locations(world)]
+        # The Archipelago Stone goes everywhere, and the Ebon Hold's quests pay for the starting tier
+        start = regions.start_region(world)
+        return [(regions.EBON_HOLD if world.plays_ebon_hold() and loc.region == start else loc.region, loc) for loc in self.build_locations(world)]
 
 
 SHOP_CONTAINER = ShopContainer()

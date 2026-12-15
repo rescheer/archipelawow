@@ -105,7 +105,7 @@ class StartingLevel(Choice):
 
     Higher level characters arrive with your choice of role-specific gearset as well as spells, flight paths, and class features appropriate for that level. Don't forget to allocate your talent points.
 
-    A Death Knight starts no lower than 60.
+    A Death Knight starts no lower than 60. This setting is ignored when Death Knight is selected and Play Death Knight intro quests is on.
     """
 
     display_name = "Starting level"
@@ -121,6 +121,23 @@ class StartingLevel(Choice):
     option_level_70 = 70
 
     default = option_level_1
+
+    @classmethod
+    def get_option_name(cls, value: int) -> str:
+        # A death knight's starting level can be one this option doesn't offer
+        return super().get_option_name(value) if value in cls.name_lookup else f"Level {value}"
+
+
+class PlayDeathKnightIntro(Toggle):
+    """
+    Whether a Death Knight plays its starting questline.
+
+    On: Starting Level is ignored. A Death Knight starts at level 55 in the Ebon Hold and plays through the questline. These quests can contain checks. You can't leave the Ebon Hold until the end of the questline.
+
+    Off: the questline is skipped and cannot contain checks. A Death Knight starts at the starting level (minimum 60) like any other class.
+    """
+
+    display_name = "Play Death Knight intro quests"
 
 
 class RerollableChoice(Choice):
@@ -218,9 +235,11 @@ class CharacterClass(RerollableChoice):
     }
 
 
-# The lowest a death knight starts at, skipping the Ebon Hold's quests
+# The level a death knight is created at, where it plays the Ebon Hold's quests
+DEATH_KNIGHT_START_LEVEL = 55
+# The lowest a death knight skipping the Ebon Hold's quests starts at
 DEATH_KNIGHT_SKIP_INTRO_LEVEL = 60
-# The lowest goal level cap a death knight takes: the first one above the level it starts at
+# The lowest goal level cap a death knight takes, whatever it starts at: the Ebon Hold's quests alone nearly finish a level 60 goal
 DEATH_KNIGHT_MIN_LEVEL_CAP = 70
 
 # Every (race, class) pair a character can be created as.
@@ -569,6 +588,7 @@ class Options(PerGameCommonOptions):
     goal: Goal
     randomize_level_ups: RandomizeLevelUps
     starting_level: StartingLevel
+    play_death_knight_intro: PlayDeathKnightIntro
     character_race: CharacterRace
     character_class: CharacterClass
     same_faction: SameFaction
@@ -613,7 +633,7 @@ class Options(PerGameCommonOptions):
 
 
 option_groups = [
-    OptionGroup("General Options", [Goal, RandomizeLevelUps, StartingLevel]),
+    OptionGroup("General Options", [Goal, RandomizeLevelUps, StartingLevel, PlayDeathKnightIntro]),
     OptionGroup("Character Options", [CharacterRace, CharacterClass, SameFaction]),
     OptionGroup("Quest Options", [Questsanity, QuestsAllStartingZones, QuestsMaxPartySize, QuestsIncludeDungeons]),
     OptionGroup("Dungeon Options", [ClassicDungeonsanity, OutlandDungeonsanity, NorthrendDungeonsanity]),

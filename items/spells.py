@@ -57,11 +57,17 @@ class SpellsContainer(ItemContainer["SpellItem"]):
         # Only what the seed holds back is listed. A starting ability left alone stays out of it even
         # when a wrapper teaches it -- Judgement casts Seal of Righteousness on the way -- since the
         # character was created holding it, and the server takes back whatever is listed here.
+        from .ebon_hold import DEATH_GATE, DEATH_GATE_SPELL_ID
+
         kept_starters = self.kept_starters(world)
-        return [
+        spells = [
             [item.id, item.data.id, item.data.req_level, [spell for spell in item.data.taught_spells if spell not in kept_starters]]
             for item in self.build_pool(world)
         ]
+        # Listed with the spells, so the server keeps the Light of Dawn from teaching it and teaches it when the item arrives
+        if world.plays_ebon_hold():
+            spells.append([DEATH_GATE.id, DEATH_GATE_SPELL_ID, world.start_level(), []])
+        return spells
 
     def kept_starters(self, world: "World") -> set[int]:
         """The starting abilities of this seed's class that the character keeps from creation."""

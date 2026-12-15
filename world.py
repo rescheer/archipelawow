@@ -19,6 +19,7 @@ from .logic_export import export_logic
 from .options import (
     DEATH_KNIGHT_MIN_LEVEL_CAP,
     DEATH_KNIGHT_SKIP_INTRO_LEVEL,
+    DEATH_KNIGHT_START_LEVEL,
     FACTIONS,
     PLAYABLE_COMBINATIONS,
     CharacterClass,
@@ -189,14 +190,18 @@ class World(BaseWorld):
         return self.options.starting_level.value
 
     def apply_class_start_level(self) -> None:
-        """Raises a death knight's starting level to at least 60. Set on the option itself, so the spoiler and the slot data
-        show the level actually played."""
+        """Sets a death knight's starting level: 55 for its intro, else at least 60. Set on the option itself, so the spoiler
+        and the slot data show the level actually played."""
         level = self.requested_start_level
         if self.options.character_class.value == CharacterClass.option_death_knight:
-            level = max(level, DEATH_KNIGHT_SKIP_INTRO_LEVEL)
+            level = DEATH_KNIGHT_START_LEVEL if self.options.play_death_knight_intro else max(level, DEATH_KNIGHT_SKIP_INTRO_LEVEL)
         self.options.starting_level.value = level
         # Read from the world, not the class, by logic_export
-        self.origin_region_name = regions.start_region(self)
+        self.origin_region_name = regions.EBON_HOLD if self.plays_ebon_hold() else regions.start_region(self)
+
+    def plays_ebon_hold(self) -> bool:
+        """Whether this is a death knight playing the Ebon Hold's quests."""
+        return self.options.character_class.value == CharacterClass.option_death_knight and bool(self.options.play_death_knight_intro)
 
     def max_location_level(self) -> int:
         """The highest level a check or reward may ask for: a level goal is won the moment the character reaches the cap."""

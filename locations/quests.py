@@ -16,6 +16,8 @@ from .location_container import LocationContainer
 from .location_registry import Location
 
 STARTING_ZONES_MAX_LEVEL = 10
+# Plaguelands: The Scarlet Enclave, where a death knight playing its intro does the Ebon Hold's quests
+SCARLET_ENCLAVE_ZONE_ID = 4298
 
 
 def get_quest_region(level: int, zones: list[Zone]) -> str:
@@ -158,6 +160,10 @@ class QuestsContainer(LocationContainer[Quest]):
 
         race = world.options.character_race.value
         return any(len(zone.starter_for_races) > 0 and race not in zone.starter_for_races for zone in quest.zones)
+
+    def is_in_scarlet_enclave(self, quest_id: int) -> bool:
+        data = self.quests_json.get(quest_id)
+        return data is not None and any(zone.id == SCARLET_ENCLAVE_ZONE_ID for zone in [*data.start_zones, *data.objective_zones, *data.end_zones])
 
     def needs_a_group(self, quest_id: int, world: "World") -> bool:
         """Whether the quest asks for a bigger party than the player signed up for."""
@@ -314,11 +320,16 @@ class QuestsContainer(LocationContainer[Quest]):
         return result
 
     def get_slot_data(self, world: "World"):
-        return [[loc.quest_id, loc.id] for loc in self.build_locations(world)]
+        from .ebon_hold import LIGHT_OF_DAWN, LIGHT_OF_DAWN_QUEST_ID
+
+        quests = [[loc.quest_id, loc.id] for loc in self.build_locations(world)]
+        if world.plays_ebon_hold():
+            quests.append([LIGHT_OF_DAWN_QUEST_ID, LIGHT_OF_DAWN.id])
+        return quests
 
     def get_locations(self, world: "World") -> list[tuple[str, Location]]:
         locations = self.build_locations(world)
-        return [(l.region, l) for l in locations]
+        return [(regions.EBON_HOLD if world.plays_ebon_hold() and self.is_in_scarlet_enclave(l.quest_id) else l.region, l) for l in locations]
 
     def set_rules(self, world: "World"):
         zones_in_pool = set(ZONES_CONTAINER.build_pool(world))

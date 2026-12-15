@@ -48,6 +48,11 @@ NORTHREND_REGIONS = [
     LEVELS_75_80,
 ]
 ALL_REGIONS = [*CLASSIC_REGIONS, *OUTLAND_REGIONS, *NORTHREND_REGIONS]
+# Where a death knight playing its intro starts. The core keeps it there until it knows Death Gate, which the multiworld
+# hands over: the Light of Dawn's check holds it.
+EBON_HOLD = "Acherus: The Ebon Hold"
+# The highest Level check its quests reach without leaving
+EBON_HOLD_MAX_LEVEL = 58
 
 REGION_LEVELS = {
     LEVELS_01_05: 0,
@@ -66,6 +71,7 @@ REGION_LEVELS = {
     LEVELS_65_70: 65,
     LEVELS_70_75: 70,
     LEVELS_75_80: 75,
+    EBON_HOLD: 55,
 }
 
 
@@ -88,20 +94,29 @@ def start_region(world: "World") -> str:
 
 def clamp_region(region: str, world: "World") -> str:
     """Files anything from a bracket below the start into the starting bracket, the lowest one the seed has."""
+    if region == EBON_HOLD:
+        return region
     return max(region, start_region(world), key=lambda r: REGION_LEVELS[r])
 
 
 def create_all_regions(world: "World") -> None:
     world.multiworld.regions += [Region(r, world.player, world.multiworld) for r in regions_for(world)]
+    if world.plays_ebon_hold():
+        world.multiworld.regions.append(Region(EBON_HOLD, world.player, world.multiworld))
 
 
 def connect_regions(world: "World") -> None:
+    from .items.ebon_hold import DEATH_GATE
     from .items.progressive import PROGRESSIVE_RIDING
     from .items.spells import SPELLS_CONTAINER
     from .items.zones import CAPITAL_CITIES, ZONES_CONTAINER
 
     zones_in_pool = [zone for zone in ZONES_CONTAINER.build_pool(world) if zone not in CAPITAL_CITIES]
     seed_regions = regions_for(world)
+    if world.plays_ebon_hold():
+        ebon_hold, bracket = world.get_region(EBON_HOLD), world.get_region(start_region(world))
+        world.create_entrance(ebon_hold, bracket, Has(DEATH_GATE.name), f"{ebon_hold.name} -> {bracket.name}")
+
     for i in range(1, len(seed_regions)):
         r_from = world.get_region(seed_regions[i - 1])
         r_to = world.get_region(seed_regions[i])

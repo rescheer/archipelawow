@@ -35,7 +35,7 @@ class LevelsContainer(LocationContainer[Level]):
 
     def get_locations(self, world: "World") -> list[tuple[str, Location]]:
         locations = self.build_locations(world)
-        return [(l.region, l) for l in locations]
+        return [(regions.EBON_HOLD if world.plays_ebon_hold() and l.level <= regions.EBON_HOLD_MAX_LEVEL else l.region, l) for l in locations]
 
     def set_rules(self, world: "World"):
         # Otherwise the experience alone reaches a level, which the bracket's own rule paces
