@@ -14,6 +14,7 @@ PALADIN = CharacterClass.option_paladin
 HUNTER = CharacterClass.option_hunter
 ROGUE = CharacterClass.option_rogue
 PRIEST = CharacterClass.option_priest
+DEATH_KNIGHT = CharacterClass.option_death_knight
 SHAMAN = CharacterClass.option_shaman
 MAGE = CharacterClass.option_mage
 WARLOCK = CharacterClass.option_warlock
@@ -52,6 +53,7 @@ CLOTH = ArmorSet(shoulders=42985, chest=48691)  # Tattered Dreadmist Mantle / Ro
 # the caster mail one instead.
 ARMOR_SETS: dict[int, tuple[ArmorSet, ArmorSet]] = {
     WARRIOR: (PLATE, PLATE),
+    DEATH_KNIGHT: (PLATE, PLATE),
     PALADIN: (PLATE, CASTER_MAIL),
     HUNTER: (MELEE_MAIL, MELEE_MAIL),
     SHAMAN: (MELEE_MAIL, CASTER_MAIL),
@@ -70,11 +72,11 @@ DISCERNING_EYE_OF_THE_BEAST = 42992
 # no attack power for a mage.
 HEIRLOOM_WEAPONS: list[tuple[int, list[int]]] = [
     # Bloodied Arcanite Reaper. Strength two-hander: the agility classes can hold it but gain far less from it.
-    (42943, [WARRIOR, PALADIN]),
+    (42943, [WARRIOR, PALADIN, DEATH_KNIGHT]),
     # Balanced Heartseeker
     (42944, [WARRIOR, HUNTER, SHAMAN, DRUID, ROGUE]),
     # Venerable Dal'Rend's Sacred Charge
-    (42945, [WARRIOR, PALADIN, HUNTER, ROGUE]),
+    (42945, [WARRIOR, PALADIN, HUNTER, ROGUE, DEATH_KNIGHT]),
     # Charmed Ancient Bone Bow
     (42946, [WARRIOR, HUNTER, ROGUE]),
     # Dignified Headmaster's Charge. Caster staff: warriors and hunters have the proficiency, but it has no
@@ -83,9 +85,9 @@ HEIRLOOM_WEAPONS: list[tuple[int, list[int]]] = [
     # Devout Aurastone Hammer
     (42948, [PALADIN, SHAMAN, DRUID, PRIEST]),
     # Venerable Mass of McGowan
-    (48716, [WARRIOR, PALADIN, SHAMAN, DRUID, ROGUE]),
+    (48716, [WARRIOR, PALADIN, SHAMAN, DRUID, ROGUE, DEATH_KNIGHT]),
     # Repurposed Lava Dredger
-    (48718, [WARRIOR, PALADIN, SHAMAN, DRUID]),
+    (48718, [WARRIOR, PALADIN, SHAMAN, DRUID, DEATH_KNIGHT]),
 ]
 
 

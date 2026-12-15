@@ -16,7 +16,17 @@ from .items.zones import ZONES_CONTAINER, Zone
 from .locations.flight_paths import FLIGHT_PATHS_CONTAINER
 from .locations.location_registry import LocationRegistry
 from .logic_export import export_logic
-from .options import FACTIONS, PLAYABLE_COMBINATIONS, CharacterClass, CharacterRace, Goal, playable_weights, reroll_into_faction
+from .options import (
+    DEATH_KNIGHT_MIN_LEVEL_CAP,
+    DEATH_KNIGHT_SKIP_INTRO_LEVEL,
+    FACTIONS,
+    PLAYABLE_COMBINATIONS,
+    CharacterClass,
+    CharacterRace,
+    Goal,
+    playable_weights,
+    reroll_into_faction,
+)
 from .web_world import WebWorld
 
 
@@ -49,6 +59,8 @@ class World(BaseWorld):
     logic: dict[str, Any]
     # The zone of the starting bracket handed over with a starting level -- see ZonesContainer.pick_start_zone
     start_zone: "Zone | None"
+    # The starting level the YAML asked for, before a death knight raises it
+    requested_start_level: int
 
     def generate_early(self) -> None:
         self.trimmed_items = Counter()
@@ -60,12 +72,16 @@ class World(BaseWorld):
             classes = " or ".join(CharacterClass.get_option_name(value) for value in character_class.weights)
             raise OptionError(f"{self.player_name}: {classes} is not available for {races}.")
 
+        # Options.__post_init__ only leaves a death knight with such a goal when it was the one class allowed
+        if character_class.value == CharacterClass.option_death_knight and self.level_cap() < DEATH_KNIGHT_MIN_LEVEL_CAP:
+            raise OptionError(f"{self.player_name}: a Death Knight needs a goal with a level cap of at least {DEATH_KNIGHT_MIN_LEVEL_CAP}.")
+
+        self.requested_start_level = self.options.starting_level.value
+        self.apply_class_start_level()
         if self.start_level() >= self.level_cap():
             raise OptionError(
                 f"{self.player_name}: the starting level ({self.start_level()}) must be below the level cap of the goal ({self.level_cap()})."
             )
-        # Read from the world, not the class, by logic_export
-        self.origin_region_name = regions.start_region(self)
 
     @classmethod
     def stage_generate_early(cls, multiworld: MultiWorld) -> None:
@@ -108,6 +124,8 @@ class World(BaseWorld):
 
         for world in followers:
             reroll_into_faction(world.options.character_race, world.options.character_class, FACTIONS[faction], multiworld.random)
+            # The reroll can turn a death knight into another class or the other way around
+            world.apply_class_start_level()
 
     def create_regions(self) -> None:
         # Picked here, not in generate_early: stage_generate_early may still reroll the race, and with it the faction
@@ -169,6 +187,16 @@ class World(BaseWorld):
 
     def start_level(self) -> int:
         return self.options.starting_level.value
+
+    def apply_class_start_level(self) -> None:
+        """Raises a death knight's starting level to at least 60. Set on the option itself, so the spoiler and the slot data
+        show the level actually played."""
+        level = self.requested_start_level
+        if self.options.character_class.value == CharacterClass.option_death_knight:
+            level = max(level, DEATH_KNIGHT_SKIP_INTRO_LEVEL)
+        self.options.starting_level.value = level
+        # Read from the world, not the class, by logic_export
+        self.origin_region_name = regions.start_region(self)
 
     def max_location_level(self) -> int:
         """The highest level a check or reward may ask for: a level goal is won the moment the character reaches the cap."""

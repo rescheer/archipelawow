@@ -7,7 +7,7 @@ if TYPE_CHECKING:
 from ..conditions import has_zone_reached_through
 from ..items import zones
 from ..items.zones import ZONES_CONTAINER, Zone
-from ..options import CharacterRace
+from ..options import CharacterClass, CharacterRace
 from .location_container import LocationContainer
 from .location_registry import Location
 
@@ -66,6 +66,9 @@ class FlightPathsContainer(LocationContainer[FlightPath]):
     def build_locations(self, world: "World") -> list[FlightPath]:
         # The module teaches the flight paths below the starting bracket, so they are not checks
         given = set(self.given_node_ids(world))
+        # The core teaches a new death knight every flight path of the old continents
+        if world.options.character_class.value == CharacterClass.option_death_knight:
+            given |= {loc.node_id for loc in [*EASTERN_KINGDOMS, *KALIMDOR]}
         return [loc for loc in self.side_locations(world) if loc.node_id not in given]
 
     def given_node_ids(self, world: "World") -> list[int]:

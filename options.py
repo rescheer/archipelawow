@@ -26,6 +26,8 @@ class Goal(Choice):
     Outland Dungeonmaster: Clear the Burning Crusade 5-man dungeons
     Northrend Dungeonmaster: Clear the Wrath of the Lich King 5-man dungeons
     Level 10 to 80: Reach that level, which the seed is capped at
+
+    A Death Knight needs a goal that caps the seed at level 70 or higher: Outland Dungeonmaster, Northrend Dungeonmaster, Level 70 or Level 80. With any other goal, a random class never lands on Death Knight, and choosing it outright fails generation.
     """
 
     display_name = "Goal"
@@ -102,6 +104,8 @@ class StartingLevel(Choice):
     The level your character starts at. It must be below the level cap your goal sets.
 
     Higher level characters arrive with your choice of role-specific gearset as well as spells, flight paths, and class features appropriate for that level. Don't forget to allocate your talent points.
+
+    A Death Knight starts no lower than 60.
     """
 
     display_name = "Starting level"
@@ -183,19 +187,20 @@ class CharacterClass(RerollableChoice):
     option_hunter = 3
     option_rogue = 4
     option_priest = 5
+    option_death_knight = 6
     option_shaman = 7
     option_mage = 8
     option_warlock = 9
     option_druid = 11
 
     default = option_warrior
-    # Warriors run on rage and rogues on energy, so anything that restores mana is dead weight
-    # for them.
-    no_mana = [option_warrior, option_rogue]
+    # Warriors run on rage, rogues on energy and death knights on runic power, so anything that
+    # restores mana is dead weight for them.
+    no_mana = [option_warrior, option_rogue, option_death_knight]
     # Classes that fight with spells rather than weapons, so Wands is their only skill with locations
     pure_casters = [option_priest, option_mage, option_warlock]
     # Classes that fight in melee and use a ranged weapon little beyond pulling, so their ranged weapon skills have no locations
-    melee_only = [option_warrior, option_rogue]
+    melee_only = [option_warrior, option_rogue, option_death_knight]
     # Classes that can play either as casters or in melee, and pick which from the Archipelago Stone's preferences
     hybrids = [option_paladin, option_shaman, option_druid]
     # The races each class is open to, by CharacterRace value.
@@ -205,12 +210,18 @@ class CharacterClass(RerollableChoice):
         option_hunter: [2, 3, 4, 6, 8, 10, 11],
         option_rogue: [1, 2, 3, 4, 5, 7, 8, 10],
         option_priest: [1, 3, 4, 5, 8, 10, 11],
+        option_death_knight: [1, 2, 3, 4, 5, 6, 7, 8, 10, 11],
         option_shaman: [2, 6, 8, 11],
         option_mage: [1, 5, 7, 8, 10, 11],
         option_warlock: [1, 2, 5, 7, 10],
         option_druid: [4, 6],
     }
 
+
+# The lowest a death knight starts at, skipping the Ebon Hold's quests
+DEATH_KNIGHT_SKIP_INTRO_LEVEL = 60
+# The lowest goal level cap a death knight takes: the first one above the level it starts at
+DEATH_KNIGHT_MIN_LEVEL_CAP = 70
 
 # Every (race, class) pair a character can be created as.
 PLAYABLE_COMBINATIONS = [(race, character_class) for character_class, races in CharacterClass.races.items() for race in races]
@@ -586,7 +597,12 @@ class Options(PerGameCommonOptions):
         # Rerolled as the options are assembled rather than in generate_early, so that what reads them first (such as
         # --csv_output) already sees the final pair. Like the YAML draw itself, this uses Archipelago's seeded global random.
         race, character_class = self.character_race, self.character_class
-        if (race.value, character_class.value) in PLAYABLE_COMBINATIONS:
+        # The goal is rolled before the class, so it is final here. A death knight left as the only class is reported by generate_early.
+        death_knight = CharacterClass.option_death_knight
+        if Goal.level_caps[self.goal.value] < DEATH_KNIGHT_MIN_LEVEL_CAP and character_class.weights.keys() - {death_knight}:
+            character_class.weights.pop(death_knight, None)
+
+        if (race.value, character_class.value) in PLAYABLE_COMBINATIONS and character_class.value in character_class.weights:
             return
 
         # Weighting each combination by the YAML weights of its race and class is the same as rerolling both until they make one.

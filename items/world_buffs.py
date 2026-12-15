@@ -13,6 +13,7 @@ WARRIOR = CharacterClass.option_warrior
 PALADIN = CharacterClass.option_paladin
 HUNTER = CharacterClass.option_hunter
 ROGUE = CharacterClass.option_rogue
+DEATH_KNIGHT = CharacterClass.option_death_knight
 SHAMAN = CharacterClass.option_shaman
 DRUID = CharacterClass.option_druid
 
@@ -34,7 +35,7 @@ MELEE_BUFFS = [
 ]
 # Melee buffs only offered to the classes that make use of their stat
 MELEE_CLASS_BUFFS: list[tuple[int, list[int]]] = [
-    (23735, [WARRIOR, PALADIN]),  # Sayge's Dark Fortune of Strength
+    (23735, [WARRIOR, PALADIN, DEATH_KNIGHT]),  # Sayge's Dark Fortune of Strength
     (23736, [HUNTER, ROGUE, SHAMAN, DRUID]),  # Sayge's Dark Fortune of Agility
 ]
 
