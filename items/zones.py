@@ -72,6 +72,8 @@ class ZonesContainer(ItemContainer["Zone"]):
         if world.options.character_class.value == CharacterClass.option_death_knight and EASTERN_PLAGUELANDS in bracket:
             return EASTERN_PLAGUELANDS
         candidates = [z for z in bracket if z not in dungeons] or bracket
+        # The bracket's other zones have few quests a character fresh to it can take
+        candidates = [z for z in candidates if z in (HELLFIRE_PENINSULA, ZANGARMARSH, BOREAN_TUNDRA, HOWLING_FJORD)] or candidates
         return world.random.choice(candidates) if candidates else None
 
 
