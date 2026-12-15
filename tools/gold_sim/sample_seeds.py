@@ -15,7 +15,12 @@ from typing import Any
 def combinations() -> list[tuple[str, str]]:
     from ...options import PLAYABLE_COMBINATIONS, CharacterClass, CharacterRace
 
-    return [(CharacterRace.get_option_name(r).lower().replace(" ", "_"), CharacterClass.get_option_name(c).lower()) for r, c in PLAYABLE_COMBINATIONS]
+    # No death knights: they start at 55 at the earliest, and the sim's brackets don't know the Ebon Hold region
+    return [
+        (CharacterRace.get_option_name(r).lower().replace(" ", "_"), CharacterClass.get_option_name(c).lower())
+        for r, c in PLAYABLE_COMBINATIONS
+        if c != CharacterClass.option_death_knight
+    ]
 
 
 def generate(job: tuple[dict[str, Any], int]) -> dict[str, Any]:
