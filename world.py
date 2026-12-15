@@ -12,6 +12,7 @@ from worlds.AutoWorld import World as BaseWorld
 
 from . import constants, options, regions, rules
 from .items.item_registry import ItemRegistry
+from .items.zones import ZONES_CONTAINER, Zone
 from .locations.location_registry import LocationRegistry
 from .logic_export import export_logic
 from .options import FACTIONS, PLAYABLE_COMBINATIONS, CharacterClass, CharacterRace, Goal, playable_weights, reroll_into_faction
@@ -45,6 +46,8 @@ class World(BaseWorld):
     # Copies of each item dropped from an overflowing pool, by name -- see ItemRegistry.trim_pool
     trimmed_items: Counter[str]
     logic: dict[str, Any]
+    # The zone of the starting bracket handed over with a starting level -- see ZonesContainer.pick_start_zone
+    start_zone: "Zone | None"
 
     def generate_early(self) -> None:
         self.trimmed_items = Counter()
@@ -106,6 +109,8 @@ class World(BaseWorld):
             reroll_into_faction(world.options.character_race, world.options.character_class, FACTIONS[faction], multiworld.random)
 
     def create_regions(self) -> None:
+        # Picked here, not in generate_early: stage_generate_early may still reroll the race, and with it the faction
+        self.start_zone = ZONES_CONTAINER.pick_start_zone(self)
         regions.create_and_connect_regions(self)
         self.locations.create_locations(self)
 
@@ -151,6 +156,8 @@ class World(BaseWorld):
             "items": self.items.get_slot_data(self),
             "goal": self.options.goal.value,
             "maxlevel": self.level_cap(),
+            # The zone item the module teleports the character to on first receiving it, 0 for none
+            "start_zone": self.start_zone.id if self.start_zone else 0,
             "logic": self.logic,
         }
 

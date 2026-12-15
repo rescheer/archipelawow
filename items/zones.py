@@ -47,10 +47,23 @@ class ZonesContainer(ItemContainer["Zone"]):
         if world.start_level() == 1:
             return starters
 
-        # Every zone a seed started at level 1 would already have asked for on reaching the starting bracket.
-        # Each entry takes one copy from the pool, so the starter zone is only listed once.
+        # Every zone of the brackets below the start, plus the one picked from the starting bracket. The rest of that
+        # bracket stays in the pool. Each entry takes one copy from the pool, so the starter zone is only listed once.
         start = regions.REGION_LEVELS[regions.start_region(world)]
-        return starters + [z for z in self.build_pool(world) if race not in z.starter_for_races and z.logic_level(world) <= start]
+        lower = [z for z in self.build_pool(world) if race not in z.starter_for_races and z.logic_level(world) < start]
+        return starters + lower + ([world.start_zone] if world.start_zone else [])
+
+    def pick_start_zone(self, world: "World") -> "Zone | None":
+        """One zone of the starting bracket to hand over with a starting level, preferring one that is not a dungeon. None at
+        level 1, where the race's starter zone already is one."""
+        if world.start_level() == 1:
+            return None
+        start = regions.REGION_LEVELS[regions.start_region(world)]
+        dungeons = [*CLASSIC_DUNGEONS, *OUTLAND_DUNGEONS, *NORTHREND_DUNGEONS]
+        # Not a zone filed under the other faction's bracket only, such as Westfall for the Horde: the module teleports there
+        bracket = [z for z in self.build_pool(world) if z.region(world) and z.logic_level(world) == start]
+        candidates = [z for z in bracket if z not in dungeons] or bracket
+        return world.random.choice(candidates) if candidates else None
 
 
 class Teleport:
