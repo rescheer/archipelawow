@@ -48,7 +48,7 @@ jobs:
       - name: Check out mod-i-found-your-sword
         uses: actions/checkout@v7
         with:
-          repository: r-o-b-o-t-o/mod-i-found-your-sword
+          repository: ${{ github.repository_owner }}/mod-i-found-your-sword
           ref: master
 
       # git archive leaves out .git and anything marked export-ignore, and puts the files at the root of
@@ -116,7 +116,7 @@ jobs:
       - name: Check out mod-i-found-your-sword
         uses: actions/checkout@v7
         with:
-          repository: r-o-b-o-t-o/mod-i-found-your-sword
+          repository: ${{ github.repository_owner }}/mod-i-found-your-sword
           ref: ${{ needs.mod.outputs.sha }}
           token: ${{ secrets.MOD_REPO_TOKEN }}
 
